@@ -15,6 +15,16 @@ export class CartPage {
     return this.page.getByText(productName, { exact: true });
   }
 
+  cartItem(productName: string): Locator {
+    return this.page.locator('.cart_item').filter({ hasText: productName });
+  }
+
+  async removeProduct(productName: string): Promise<void> {
+    await this.cartItem(productName)
+      .getByRole('button', { name: 'Remove' })
+      .click();
+  }
+
   async startCheckout(): Promise<void> {
     await this.checkoutButton.click();
   }
