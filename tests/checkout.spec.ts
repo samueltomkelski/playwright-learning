@@ -1,6 +1,24 @@
 import { customers } from '../data/customers';
 import { test, expect } from '../fixtures/test.fixture';
 
+const requiredFieldScenarios = [
+  {
+    field: 'firstName',
+    name: 'first name',
+    expectedError: 'Error: First Name is required',
+  },
+  {
+    field: 'lastName',
+    name: 'last name',
+    expectedError: 'Error: Last Name is required',
+  },
+  {
+    field: 'postalCode',
+    name: 'postal code',
+    expectedError: 'Error: Postal Code is required',
+  },
+] as const;
+
 test(
   'user can complete a purchase',
   { tag: ['@smoke', '@regression'] },
@@ -37,3 +55,32 @@ test(
     await expect(checkoutPage.confirmationMessage).toBeVisible();
   },
 );
+
+test.describe('checkout information validation', () => {
+  test.beforeEach(async ({ inventoryPage, cartPage }) => {
+    await inventoryPage.goto();
+    await inventoryPage.addProductToCart('Sauce Labs Backpack');
+    await inventoryPage.openCart();
+    await cartPage.startCheckout();
+  });
+
+  for (const scenario of requiredFieldScenarios) {
+    test(
+      `shows an error when ${scenario.name} is missing`,
+      { tag: '@regression' },
+      async ({ page, checkoutPage }) => {
+        const customer = {
+          ...customers.standard,
+          [scenario.field]: '',
+        };
+
+        await checkoutPage.fillCustomerInformation(customer);
+
+        await expect(page).toHaveURL('/checkout-step-one.html');
+        await expect(
+          checkoutPage.errorMessage(scenario.expectedError),
+        ).toBeVisible();
+      },
+    );
+  }
+});

@@ -41,6 +41,10 @@ export class CheckoutPage {
     return this.page.getByText(productName, { exact: true });
   }
 
+  errorMessage(message: string): Locator {
+    return this.page.getByText(message, { exact: true });
+  }
+
   async fillCustomerInformation(customer: CustomerInformation): Promise<void> {
     await this.firstNameInput.fill(customer.firstName);
     await this.lastNameInput.fill(customer.lastName);
