@@ -39,6 +39,7 @@ The `.env` file is local and must not be committed.
 ```text
 .
 ├── config/                 # Environment loading and validation
+├── components/             # Reusable UI components shared by pages
 ├── data/                   # Stable test data
 ├── fixtures/               # Custom Playwright fixtures
 ├── pages/                  # Page Objects
@@ -53,6 +54,7 @@ The `.env` file is local and must not be committed.
 
 - Test files describe behavior and contain assertions.
 - Page Objects contain locators and user actions.
+- Component Objects model reusable interface areas shared across pages.
 - Custom fixtures provide Page Objects to each test.
 - Test data is stored separately from test behavior.
 - `auth.setup.ts` creates an authenticated `storageState` for protected tests.

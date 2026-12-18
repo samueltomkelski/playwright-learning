@@ -22,13 +22,13 @@ const requiredFieldScenarios = [
 test(
   'user can complete a purchase',
   { tag: ['@smoke', '@regression'] },
-  async ({ page, inventoryPage, cartPage, checkoutPage }) => {
+  async ({ page, header, inventoryPage, cartPage, checkoutPage }) => {
     const productName = 'Sauce Labs Backpack';
 
     await inventoryPage.goto();
 
     await inventoryPage.addProductToCart(productName);
-    await inventoryPage.openCart();
+    await header.openCart();
 
     await expect(cartPage.productName(productName)).toBeVisible();
 
@@ -57,10 +57,10 @@ test(
 );
 
 test.describe('checkout information validation', () => {
-  test.beforeEach(async ({ inventoryPage, cartPage }) => {
+  test.beforeEach(async ({ header, inventoryPage, cartPage }) => {
     await inventoryPage.goto();
     await inventoryPage.addProductToCart('Sauce Labs Backpack');
-    await inventoryPage.openCart();
+    await header.openCart();
     await cartPage.startCheckout();
   });
 

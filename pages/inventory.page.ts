@@ -1,16 +1,24 @@
 import { type Locator, type Page } from '@playwright/test';
 
+type ProductSortOption =
+  | 'Name (A to Z)'
+  | 'Name (Z to A)'
+  | 'Price (low to high)'
+  | 'Price (high to low)';
+
 export class InventoryPage {
   readonly page: Page;
   readonly pageTitle: Locator;
-  readonly cartLink: Locator;
-  readonly cartBadge: Locator;
+  readonly sortSelect: Locator;
+  readonly productNameLabels: Locator;
+  readonly productPriceLabels: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.pageTitle = page.getByText('Products', { exact: true });
-    this.cartLink = page.locator('.shopping_cart_link');
-    this.cartBadge = page.locator('.shopping_cart_badge');
+    this.sortSelect = page.getByRole('combobox');
+    this.productNameLabels = page.locator('.inventory_item_name');
+    this.productPriceLabels = page.locator('.inventory_item_price');
   }
 
   async goto(): Promise<void> {
@@ -35,7 +43,17 @@ export class InventoryPage {
       .click();
   }
 
-  async openCart(): Promise<void> {
-    await this.cartLink.click();
+  async sortProductsBy(option: ProductSortOption): Promise<void> {
+    await this.sortSelect.selectOption({ label: option });
+  }
+
+  async getProductNames(): Promise<string[]> {
+    return this.productNameLabels.allTextContents();
+  }
+
+  async getProductPrices(): Promise<number[]> {
+    const priceTexts = await this.productPriceLabels.allTextContents();
+
+    return priceTexts.map((price) => Number(price.replace('$', '')));
   }
 }
